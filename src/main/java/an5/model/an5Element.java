@@ -6,7 +6,7 @@
  */
 package an5.model;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 public class an5Element extends an5Object {
   String an5name = "element";

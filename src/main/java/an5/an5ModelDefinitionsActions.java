@@ -552,8 +552,8 @@ class an5ModelDefinitionsActions {
       res = generator.generateInterfaceDefinitions();
 	  res = generator.generateInterfaceImplementations();
 	  res = generator.generateClassImplementations();
-	  res = generator.generateJsonSerializerImplementations();
-	  res = generator.generateJsonDeserializerImplementations();
+	  res = generator.generateValueSerializerImplementations();
+	  res = generator.generateValueDeserializerImplementations();
 	} catch (FileNotFoundException e) {
 		// TODO Auto-generated catch block
 		e.printStackTrace();

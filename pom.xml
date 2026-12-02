@@ -1,64 +1,165 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
-  <modelVersion>4.0.0</modelVersion>
-  <groupId>an5</groupId>
-  <artifactId>an5</artifactId>
-  <version>0.0.1-SNAPSHOT</version>
-  <build>
-    <pluginManagement>
-      <plugins>
-        <plugin>
-          <groupId>org.antlr</groupId>
-          <artifactId>antlr4-maven-plugin</artifactId>
-          <version>4.9.1</version>
-        </plugin>
-      </plugins>
-    </pluginManagement>
-    <sourceDirectory>target/generated-sources/antlr4</sourceDirectory>
-    <resources>
-      <resource>
-        <directory>target/generated-sources/antlr4</directory>
-        <excludes>
-          <exclude>**/*.java</exclude>
-        </excludes>
-      </resource>
-    </resources>
-    <plugins>
-      <plugin>
-        <artifactId>maven-compiler-plugin</artifactId>
-        <version>3.8.0</version>
-        <configuration>
-          <release>11</release>
-        </configuration>
-      </plugin>
-      <plugin>
-      	<groupId>org.antlr</groupId>
-      	<artifactId>antlr4-maven-plugin</artifactId>
-      	<executions>
-          <execution>
-            <id>antlr</id>
-            <goals>
-              <goal>antlr4</goal>
-            </goals>
-          </execution>
-        </executions>
-      </plugin>
-    </plugins>
-  </build>
-  <dependencies>
-  	<dependency>
-  		<groupId>org.apache.commons</groupId>
-  		<artifactId>commons-math3</artifactId>
-  		<version>3.6.1</version>
-  	</dependency>
-  	<dependency>
-  	    <groupId>com.fasterxml.jackson.core</groupId>
-  	    <artifactId>jackson-databind</artifactId>
-  	    <version>2.12.4</version>
-  	</dependency>
-  	<dependency>
-	  <groupId>com.github.0xshamil</groupId>
-	  <artifactId>java-xid</artifactId>
-	  <version>1.0.0</version>
-	</dependency>
-  </dependencies>
+ <modelVersion>4.0.0</modelVersion>
+
+ <groupId>an5</groupId>
+ <artifactId>an5</artifactId>
+ <version>0.0.1-SNAPSHOT</version>
+
+ <properties>
+   <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+   <maven.compiler.source>25</maven.compiler.source>
+   <maven.compiler.target>25</maven.compiler.target>
+   <antlr.version>4.13.2</antlr.version>
+   <jackson.version>3.1.9</jackson.version>
+ </properties>
+
+ <build>
+
+  <pluginManagement>
+   <plugins>
+    <plugin>
+     <groupId>org.antlr</groupId>
+     <artifactId>antlr4-maven-plugin</artifactId>
+     <version>${antlr.version}</version>
+    </plugin>
+   </plugins>
+  </pluginManagement>
+
+  <resources>
+   <resource>
+    <directory>sr/main/resources</directory>
+   </resource>
+   <resource>
+    <directory>target/generated-sources/antlr4</directory>
+    <excludes>
+     <exclude>**/*.java</exclude>
+    </excludes>
+   </resource>
+  </resources>
+
+   <!-- sourceDirectory>target/generated-sources/antlr4</sourceDirectory -->
+
+  <plugins>
+
+   <!-- plugin>
+    <artifactId>maven-compiler-plugin</artifactId>
+    <version>3.16.0</version>
+    <configuration>
+     <release>25</release>
+    </configuration>
+   </plugin -->
+
+   <!-- 1. Run Antlr to create compiler -->
+   <plugin>
+    <groupId>org.antlr</groupId>
+    <artifactId>antlr4-maven-plugin</artifactId>
+    <executions>
+     <execution>
+      <id>antlr</id>
+      <goals>
+       <goal>antlr4</goal>
+      </goals>
+     </execution>
+    </executions>
+   </plugin>
+
+   <!-- 2. Run an5 compiler -->
+   <plugin>
+    <groupId>org.codehaus.mojo</groupId>
+    <artifactId>exec-maven-plugin</artifactId>
+    <version>3.6.0</version>
+    <executions>
+     <execution>
+      <id>run-an5-compiler</id>
+      <phase>process-classes</phase>
+      <goals>
+       <goal>java</goal>
+      </goals>
+      <configuration>
+       <mainClass>an5.an5Compiler</mainClass>
+       <arguments>
+        <argument>-d</argument>
+        <argument>${project.build.directory}/generated-sources/an5-gen/</argument>
+        <argument>${basedir}/src/main/models/dc-bb.an5</argument>
+       </arguments>
+      </configuration>
+     </execution>
+    </executions>
+   </plugin>
+
+   <!-- 3. Register target/generated-sources/an5 as a source root (process-classes phase) -->
+   <plugin>
+    <groupId>org.codehaus.mojo</groupId>
+    <artifactId>build-helper-maven-plugin</artifactId>
+    <version>3.6.0</version>
+    <executions>
+     <execution>
+      <id>add-an5-generated-source</id>
+      <phase>generate-test-sources</phase>
+      <goals>
+       <goal>add-source</goal>
+      </goals>
+      <configuration>
+       <sources>
+        <source>${project.build.directory}/generated-sources/an5-gen</source>
+       </sources>
+      </configuration>
+     </execution>
+    </executions>
+   </plugin>
+
+   <!-- 4. Compile main sources (default-compile) AND generated an5 sources (process-classes) -->
+   <plugin>
+    <groupId>org.apache.maven.plugins</groupId>
+    <artifactId>maven-compiler-plugin</artifactId>
+    <version>3.16.0</version>
+    <configuration>
+     <release>25</release>
+    </configuration>
+    <executions>
+     <execution>
+      <id>compile-generated-an5</id>
+      <phase>process-test-sources</phase>
+      <goals>
+       <goal>compile</goal>
+      </goals>
+      <!-- configuration>
+       <compileSourceRoots>
+       <compileSourceRoot>${project.build.directory}/generated-sources/an5-gen</compileSourceRoot>
+       </compileSourceRoots>
+      </configuration -->
+     </execution>
+    </executions>
+   </plugin>
+
+  </plugins>
+ </build>
+
+ <dependencies>
+
+  <dependency>
+   <groupId>org.apache.commons</groupId>
+   <artifactId>commons-math3</artifactId>
+   <version>3.6.1</version>
+  </dependency>
+
+  <dependency>
+   <groupId>tools.jackson.core</groupId>
+   <artifactId>jackson-databind</artifactId>
+   <version>${jackson.version}</version>
+  </dependency>
+
+  <dependency>
+   <groupId>com.github.0xshamil</groupId>
+   <artifactId>java-xid</artifactId>
+   <version>1.0.0</version>
+  </dependency>
+
+  <dependency>
+   <groupId>org.antlr</groupId>
+   <artifactId>antlr4-runtime</artifactId>
+   <version>${antlr.version}</version>
+  </dependency>
+
+ </dependencies>
 </project>

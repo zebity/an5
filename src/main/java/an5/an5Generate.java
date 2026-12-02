@@ -340,7 +340,7 @@ public class an5Generate {
     int cnt = 0;
 	String[] attVar = null;
 	
-	jvStrm.println("  public String getVallue(String nam) {");
+	jvStrm.println("  public String getValue(String nam) {");
 	jvStrm.println("    String res = null;");		    
 	if (nd.attributes.size() > 0) {
 		
@@ -495,7 +495,7 @@ public class an5Generate {
     jvStrm.println("/* -- AN5 Concept by John Hartley - Graphica Software/Dokmai Pty Ltd -- */");
     jvStrm.println("package " + symtab.current.forPackage + ";");
     jvStrm.println("import an5.model.*;");
-    jvStrm.println("import com.fasterxml.jackson.databind.JsonNode;");
+    jvStrm.println("import tools.jackson.databind.JsonNode;");
     jvStrm.print("public class " + clNm);
     if (nd.classExtended != null) {
       jvStrm.print(" extends " + adjustClass(nd.classExtended.value, global.templatePrefix));
@@ -569,31 +569,31 @@ public class an5Generate {
     
     return cnt;
   }
-  int generateJsonSerializerReflectedImplementations(PrintStream jvStrm, an5ClassValue nd) {
+  int generateValueSerializerReflectedImplementations(PrintStream jvStrm, an5ClassValue nd) {
     int cnt = 0;
 	an5InterfaceVariableValue ifVar = null;
 	    
 	if (nd.interfacesReflected.size() > 0) {
-      jvStrm.println("    gen.writeFieldName(\"reflects\");");
+      jvStrm.println("    gen.writeName(\"reflects\");");
       jvStrm.println("    gen.writeStartArray();");
 	  for (cnt = 0; cnt < nd.interfacesReflected.size(); cnt++) {
 	    ifVar = nd.interfacesReflected.get(cnt);
 	    jvStrm.println("    gen.writeStartObject();");
-	    jvStrm.println("    gen.writeStringField(\"name\", " + "\"" + ifVar.value + "\");");
-	    jvStrm.println("    gen.writeStringField(\"policy\", an5InterfaceInstance.PolicyString[vo." + global.attrPrefix + ifVar.value + ".policy]);");
+	    jvStrm.println("    gen.writeStringProperty(\"name\", " + "\"" + ifVar.value + "\");");
+	    jvStrm.println("    gen.writeStringProperty(\"policy\", an5InterfaceInstance.PolicyString[vo." + global.attrPrefix + ifVar.value + ".policy]);");
 	    jvStrm.println("    if (vo." + global.attrPrefix + ifVar.value + ".policy == an5InterfaceInstance.Policy.STATIC) {");
-	    jvStrm.println("      gen.writeNumberField(\"size\", vo." + global.attrPrefix + ifVar.value + ".bindings.size());");
-	    jvStrm.println("      gen.writeStringField(\"template\", vo." + global.attrPrefix + ifVar.value + ".interfaceDefinition.bindingNameTemplate);");
+	    jvStrm.println("      gen.writeNumberProperty(\"size\", vo." + global.attrPrefix + ifVar.value + ".bindings.size());");
+	    jvStrm.println("      gen.writeStringProperty(\"template\", vo." + global.attrPrefix + ifVar.value + ".interfaceDefinition.bindingNameTemplate);");
 	    jvStrm.println("    }");	    
-	    jvStrm.println("    gen.writeNumberField(\"min\", vo." + global.attrPrefix + ifVar.value + ".min);");
-	    jvStrm.println("    gen.writeNumberField(\"max\", vo." + global.attrPrefix + ifVar.value + ".max);");
+	    jvStrm.println("    gen.writeNumberProperty(\"min\", vo." + global.attrPrefix + ifVar.value + ".min);");
+	    jvStrm.println("    gen.writeNumberProperty(\"max\", vo." + global.attrPrefix + ifVar.value + ".max);");
 	    jvStrm.println("    gen.writeEndObject();");
 	  }
       jvStrm.println("    gen.writeEndArray();");
 	}
     return cnt;
   }
-  int generateJsonSerializerImplementations() throws FileNotFoundException {
+  int generateValueSerializerImplementations() throws FileNotFoundException {
     int cnt = 0;
 	PrintStream jvStrm;
 	String clNm, obNm;
@@ -613,9 +613,9 @@ public class an5Generate {
           jvStrm.println("package " + symtab.current.forPackage + ";");
           jvStrm.println("import an5.model.*;");
           jvStrm.println("import java.io.IOException;");
-          jvStrm.println("import com.fasterxml.jackson.core.JsonGenerator;");
-          jvStrm.println("import com.fasterxml.jackson.databind.SerializerProvider;");
-          jvStrm.println("import com.fasterxml.jackson.databind.ser.std.StdSerializer;");
+          jvStrm.println("import tools.jackson.core.JsonGenerator;");
+          jvStrm.println("import tools.jackson.databind.SerializationContext;");
+          jvStrm.println("import tools.jackson.databind.ser.std.StdSerializer;");
           jvStrm.print("public class " + clNm);
           if (clNd.classExtended != null) {
             jvStrm.print(" extends " + adjustSerializerClass(clNd.classExtended.value, global.serializerPrefix));
@@ -629,27 +629,27 @@ public class an5Generate {
           jvStrm.println("    this(null);");
           jvStrm.println("  }");
           jvStrm.println("  @Override");
-          jvStrm.println("  public void serialize(an5Object val, JsonGenerator gen, SerializerProvider provider) throws IOException {");
+          jvStrm.println("  public void serialize(an5Object val, JsonGenerator gen, SerializationContext provider) {");
           jvStrm.println("    " + obNm + " vo = (" + obNm + ")val;");
           jvStrm.println("    gen.writeStartObject();");
-          // jvStrm.println("    gen.writeFieldName(\"" + clNd.value + "\");");
+          // jvStrm.println("    gen.writeName(\"" + clNd.value + "\");");
           // jvStrm.println("    gen.writeStartObject();");
-          jvStrm.println("    gen.writeStringField(\"an5name\", vo.an5name);");
+          jvStrm.println("    gen.writeStringProperty(\"an5name\", vo.an5name);");
           
     	  if (clNd.attributes.size() > 0) {
     	    for (cnt = 0; cnt < clNd.attributes.size(); cnt++) {
     	      attVar = clNd.attributes.get(cnt);
     	      if (attVar[0].equals("string")) {
-    	        jvStrm.println("    gen.writeStringField(\"" + attVar[1] + "\", vo." + global.attrPrefix + attVar[1] + ");");
+    	        jvStrm.println("    gen.writeStringProperty(\"" + attVar[1] + "\", vo." + global.attrPrefix + attVar[1] + ");");
     	      } else if (attVar[0].equals("boolean")) {
-    	    	jvStrm.println("    gen.writeBooleanField(\"" + attVar[1] + "\", vo." + global.attrPrefix + attVar[1] + ");");
+    	    	jvStrm.println("    gen.writeBooleanProperty(\"" + attVar[1] + "\", vo." + global.attrPrefix + attVar[1] + ");");
     	      } else if (attVar[0].equals("int")) {
-    	    	jvStrm.println("    gen.writeNumberField(\"" + attVar[1] + "\", vo." + global.attrPrefix + attVar[1] + ");");
+    	    	jvStrm.println("    gen.writeNumberProperty(\"" + attVar[1] + "\", vo." + global.attrPrefix + attVar[1] + ");");
     	      }
     	    }
     	  }
-    	  generateJsonSerializerReflectedImplementations(jvStrm, clNd);
-          jvStrm.println("    gen.writeFieldName(\"extends\");");
+    	  generateValueSerializerReflectedImplementations(jvStrm, clNd);
+          jvStrm.println("    gen.writeName(\"extends\");");
           jvStrm.println("    super.serialize(val, gen, provider);");
           jvStrm.println("    gen.writeEndObject();");
           // jvStrm.println("    gen.writeEndObject();");
@@ -660,7 +660,7 @@ public class an5Generate {
     }
     return cnt;
   }  
-  int generateJsonDeserializerImplementations() throws FileNotFoundException {
+  int generateValueDeserializerImplementations() throws FileNotFoundException {
 	int cnt = 0;
     PrintStream jvStrm;
 	String clNm, obNm;
@@ -680,16 +680,16 @@ public class an5Generate {
 	      jvStrm.println("package " + symtab.current.forPackage + ";");
 	      jvStrm.println("import an5.model.*;");
 	      jvStrm.println("import java.io.IOException;");
-	      jvStrm.println("import com.fasterxml.jackson.core.JsonParser;");
-	      jvStrm.println("import com.fasterxml.jackson.core.JsonProcessingException;");
-	      jvStrm.println("import com.fasterxml.jackson.databind.DeserializationContext;");
-	      jvStrm.println("import com.fasterxml.jackson.databind.JsonDeserializer;");
-	      jvStrm.println("import com.fasterxml.jackson.databind.JsonNode;");
+	      jvStrm.println("import tools.jackson.core.JsonParser;");
+	      jvStrm.println("import tools.jackson.core.JacksonException;");
+	      jvStrm.println("import tools.jackson.databind.DeserializationContext;");
+	      jvStrm.println("import tools.jackson.databind.ValueDeserializer;");
+	      jvStrm.println("import tools.jackson.databind.JsonNode;");
           jvStrm.print("public class " + clNm);
           // if (clNd.classExtended != null) {
           //   jvStrm.print(" extends " + adjustDeserializerClass(clNd.classExtended.value, global.serializerPrefix));
           // }
-          jvStrm.print(" extends JsonDeserializer<" + obNm + "> {");
+          jvStrm.print(" extends ValueDeserializer<" + obNm + "> {");
           // jvStrm.println(" {");
 	      jvStrm.println("  private static final long serialVersionUID = 1L;");
 	      // jvStrm.println("  public " + clNm + "(Class<an5Object> t) {");
@@ -699,8 +699,8 @@ public class an5Generate {
 	      // jvStrm.println("    this(null);");
 	      // jvStrm.println("  }");
 	      jvStrm.println("  @Override");
-	      jvStrm.println("  public " + obNm + " deserialize(JsonParser jp, DeserializationContext cxt) throws IOException, JsonProcessingException {");
-	      jvStrm.println("    JsonNode node = jp.getCodec().readTree(jp);");
+	      jvStrm.println("  public " + obNm + " deserialize(JsonParser jp, DeserializationContext cxt) throws JacksonException {");
+	      jvStrm.println("    JsonNode node = cxt.readTree(jp);");
 	 	  jvStrm.println("    return new " + obNm + "(node);");
 	      // jvStrm.println("    return res;");
 	      jvStrm.println("  }");
@@ -843,7 +843,7 @@ public class an5Generate {
 	    jvStrm.println("/* -- AN5 Concept by John Hartley - Graphica Software/Dokmai Pty Ltd -- */");
 	    jvStrm.println("package " + symtab.current.forPackage + ";");
 	    jvStrm.println("import an5.model.*;");
-	    jvStrm.println("import com.fasterxml.jackson.databind.JsonNode;");
+	    jvStrm.println("import tools.jackson.databind.JsonNode;");
 	    jvStrm.print("public class " + clNm);
 	    if (clNd.classExtended != null) {
 	      jvStrm.print(" extends " + adjustClass(clNd.classExtended.value, global.classPrefix));

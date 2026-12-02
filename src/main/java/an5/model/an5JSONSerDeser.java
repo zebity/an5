@@ -1,11 +1,12 @@
 package an5.model;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.module.SimpleModule;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.module.SimpleModule;
 
 
 public class an5JSONSerDeser {
@@ -25,15 +26,17 @@ public class an5JSONSerDeser {
 	  return true;
 	}
 	
-	public static void addSerDeser(Class forClass, JsonSerializer<?> ser, JsonDeserializer<?> deser) {
+	public static void addSerDeser(Class forClass, ValueSerializer<?> ser, ValueDeserializer<?> deser) {
 	  module.addSerializer(forClass, ser);
 	  module.addDeserializer(forClass, deser);
 	}
 	public static boolean stage2Init() {
-	  objectMapper.registerModule(module);
-	  objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
-	  objectMapper.configure(SerializationFeature.INDENT_OUTPUT, true);
-	  objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+          objectMapper = JsonMapper.builder()
+	   .addModule(module)
+	   .configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false)
+	   .configure(SerializationFeature.INDENT_OUTPUT, true)
+	   .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+           .build();
 	  stage2 = true;
 	  return stage2;
 	}

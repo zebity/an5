@@ -8,22 +8,22 @@
 import java.util.ArrayList;
 import java.util.List;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.module.SimpleModule;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.module.SimpleModule;
 
 import an5.model.*;
 import an5.generic.dctypes.*;
+// import an5.generic.dctypes.AN5TP_ethernet_lan.AN5TP_ethernet_node;
 
 
 public class TestClone {
   public static void main(String[] args){
 	int i = 0;
 		
-	ObjectMapper objectMapper = new ObjectMapper();
-	// SimpleModule module = new SimpleModule("an5ObjectJSONSerializer");
 	SimpleModule module = new SimpleModule();
 	module.addSerializer(an5Object.class, new an5ObjectJsonSer());
 	module.addSerializer(an5Element.class, new an5ElementJsonSer());
@@ -39,9 +39,11 @@ public class TestClone {
 	module.addDeserializer(AN5CL_pcie_nic.class, new AN5DR_pcie_nic());
 	module.addDeserializer(AN5CL_computer.class, new AN5DR_computer());
 	module.addDeserializer(AN5CL_switch.class, new AN5DR_switch());
-	objectMapper.registerModule(module);
-	objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
-	objectMapper.configure(SerializationFeature.INDENT_OUTPUT, true);
+	ObjectMapper objectMapper = JsonMapper.builder()
+	  .addModule(module)
+	  .configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false)
+	  .configure(SerializationFeature.INDENT_OUTPUT, true)
+          .build();
 		
 	/* Switch */
 	String swdef = "{\"an5name\":\"switch\",\"name\":\"simple-switch\",\"reflects\":[{\"name\":\"port\",\"policy\":\"STATIC\",\"size\":24,\"template\":\"p%I\"}]}";
@@ -80,10 +82,10 @@ public class TestClone {
 	    cab[i] = objectMapper.readValue(cabdef[i], AN5CL_cat6_cable.class);
 	  }
 
-	} catch (JsonMappingException e1) {
+	} catch (DatabindException e1) {
 	  // TODO Auto-generated catch block
 	  e1.printStackTrace();
-	} catch (JsonProcessingException e1) {
+	} catch (JacksonException e1) {
 	  // TODO Auto-generated catch block
 	  e1.printStackTrace();
 	}
@@ -92,7 +94,7 @@ public class TestClone {
     List<an5Object> parts = new ArrayList<>();
     for (an5Object ob : use) parts.add(ob);
     AN5TP_ethernet_lan  netPrototype = new AN5TP_ethernet_lan();
-    AN5TP_ethernet_node nodePrototype = new AN5TP_ethernet_node();
+    // AN5TP_ethernet_node nodePrototype = new AN5TP_ethernet_node();
     an5Network netResult = (an5Network)netPrototype.createInstance();
     
     /* Connect up network and test clone */

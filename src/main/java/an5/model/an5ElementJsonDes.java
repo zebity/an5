@@ -9,13 +9,13 @@ package an5.model;
 
 import java.io.IOException;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.JsonNode;
 
-public class an5ElementJsonDes extends JsonDeserializer<an5Element> {
+public class an5ElementJsonDes extends ValueDeserializer<an5Element> {
   private static final long serialVersionUID = 1L;
   /* public an5ElementJsonDeser(Class<? extends an5Object> t) {
     super(t);
@@ -24,8 +24,8 @@ public class an5ElementJsonDes extends JsonDeserializer<an5Element> {
     this(null);
   } */
   @Override
-  public an5Element deserialize(JsonParser jp, DeserializationContext cxt) throws IOException, JsonProcessingException {
-    JsonNode node = jp.getCodec().readTree(jp);
+  public an5Element deserialize(JsonParser jp, DeserializationContext cxt) throws JacksonException {
+    JsonNode node = jp.readValueAsTree();
     an5Element res = new an5Element(node);
     return res;
   }

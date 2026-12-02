@@ -7,11 +7,9 @@
 */
 package an5.model;
 
-import java.io.IOException;
-
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.ser.std.StdSerializer;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ser.std.StdSerializer;
 
 public class an5ObjectJsonSer extends StdSerializer<an5Object> {
   private static final long serialVersionUID = 1L;
@@ -22,15 +20,15 @@ public class an5ObjectJsonSer extends StdSerializer<an5Object> {
     this(null);
   }
   @Override
-  public void serialize(an5Object val, JsonGenerator gen, SerializerProvider provider) throws IOException {
+  public void serialize(an5Object val, JsonGenerator gen, SerializationContext provider) {
     gen.writeStartObject();
-    gen.writeStringField("an5name", val.an5name);
+    gen.writeStringProperty("an5name", val.an5name);
     // gen.writeStartObject();
-    gen.writeBooleanField("goalSpec", val.goalSpec);
-    gen.writeBooleanField("mandatory", val.mandatory);
-    gen.writeStringField("GUID", val.getGUID());
+    gen.writeBooleanProperty("goalSpec", val.goalSpec);
+    gen.writeBooleanProperty("mandatory", val.mandatory);
+    gen.writeStringProperty("GUID", val.getGUID());
     if (val.persistentUniqueId[0] != null) {
-      gen.writeArrayFieldStart("persistentUniqueId");
+      gen.writeArrayPropertyStart("persistentUniqueId");
       gen.writeArray(val.persistentUniqueId, 0, val.persistentUniqueId.length);
     }
     /* for (an5VariableInstance var: val.AN5AT_classes.values()) {

@@ -15,11 +15,12 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.module.SimpleModule;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.module.SimpleModule;
 
 public class an5Network extends an5Object {
   String an5name = "network";
@@ -192,18 +193,18 @@ public class an5Network extends an5Object {
 	return res;
   }
   public void dumpJSON(PrintStream ps) {
-	ObjectMapper objectMapper = new ObjectMapper();
-	// SimpleModule module = new SimpleModule("an5ObjectJSONSerializer");
 	SimpleModule module = new SimpleModule();
 	module.addSerializer(an5Network.class, new an5NetworkJsonSer());
-    objectMapper.registerModule(module);
-	objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
-	objectMapper.configure(SerializationFeature.INDENT_OUTPUT, true);
+	ObjectMapper objectMapper = JsonMapper.builder()
+          .addModule(module)
+	  .configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false)
+	  .configure(SerializationFeature.INDENT_OUTPUT, true)
+          .build();
 	
     String partToJSON = new String();;
     try {
       partToJSON = objectMapper.writeValueAsString(this);
-    } catch (JsonProcessingException e) {
+    } catch (JacksonException e) {
       // TODO Auto-generated catch block
       e.printStackTrace();
     }    

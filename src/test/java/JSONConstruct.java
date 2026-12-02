@@ -7,12 +7,13 @@
 import java.util.ArrayList;
 import java.util.List;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.module.SimpleModule;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.module.SimpleModule;
 
 import an5.model.*;
 import an5.solve.*;
@@ -23,26 +24,28 @@ public class JSONConstruct {
   public static void main(String[] args){
 	int i = 0;
 	
-    ObjectMapper objectMapper = new ObjectMapper();
-	// SimpleModule module = new SimpleModule("an5ObjectJSONSerializer");
-	SimpleModule module = new SimpleModule();
-	module.addSerializer(an5Object.class, new an5ObjectJsonSer());
-	module.addSerializer(an5Element.class, new an5ElementJsonSer());
-	module.addSerializer(an5Network.class, new an5NetworkJsonSer());
-	module.addSerializer(AN5CL_cat6_cable.class, new AN5SR_cat6_cable());
-	module.addSerializer(AN5CL_pcie_nic.class, new AN5SR_pcie_nic());
-	module.addSerializer(AN5CL_computer.class, new AN5SR_computer());
-	module.addSerializer(AN5CL_switch.class, new AN5SR_switch());
-	module.addDeserializer(an5Object.class, new an5ObjectJsonDes());
-	module.addDeserializer(an5Element.class, new an5ElementJsonDes());
-	module.addDeserializer(an5Network.class, new an5NetworkJsonDes());
-	module.addDeserializer(AN5CL_cat6_cable.class, new AN5DR_cat6_cable());
-	module.addDeserializer(AN5CL_pcie_nic.class, new AN5DR_pcie_nic());
-	module.addDeserializer(AN5CL_computer.class, new AN5DR_computer());
-	module.addDeserializer(AN5CL_switch.class, new AN5DR_switch());
-	objectMapper.registerModule(module);
-	objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
-	objectMapper.configure(SerializationFeature.INDENT_OUTPUT, true);
+     SimpleModule module = new SimpleModule();
+     module.addSerializer(an5Object.class, new an5ObjectJsonSer());
+     module.addSerializer(an5Element.class, new an5ElementJsonSer());
+     module.addSerializer(an5Network.class, new an5NetworkJsonSer());
+     module.addSerializer(AN5CL_cat6_cable.class, new AN5SR_cat6_cable());
+     module.addSerializer(AN5CL_pcie_nic.class, new AN5SR_pcie_nic());
+     module.addSerializer(AN5CL_computer.class, new AN5SR_computer());
+     module.addSerializer(AN5CL_switch.class, new AN5SR_switch());
+
+     module.addDeserializer(an5Object.class, new an5ObjectJsonDes());
+     module.addDeserializer(an5Element.class, new an5ElementJsonDes());
+     module.addDeserializer(an5Network.class, new an5NetworkJsonDes());
+     module.addDeserializer(AN5CL_cat6_cable.class, new AN5DR_cat6_cable());
+     module.addDeserializer(AN5CL_pcie_nic.class, new AN5DR_pcie_nic());
+     module.addDeserializer(AN5CL_computer.class, new AN5DR_computer());
+     module.addDeserializer(AN5CL_switch.class, new AN5DR_switch());
+
+     ObjectMapper objectMapper = JsonMapper.builder()
+	.addModule(module)
+	.disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
+	.enable(SerializationFeature.INDENT_OUTPUT)
+        .build();
 	
     /* Switch */
     String swdef = "{\"an5name\":\"switch\",\"name\":\"simple-switch\",\"reflects\":[{\"name\":\"port\",\"policy\":\"STATIC\",\"size\":24}]}";
@@ -76,19 +79,19 @@ public class JSONConstruct {
       "{\"an5name\":\"pcie_nic\",\"reflects\":[{\"name\":\"port\",\"policy\":\"STATIC\",\"size\":2}]}"};
     
     /* 13 * Cat6 */
-    String[] cabdef = {"{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};"};
+    String[] cabdef = {"{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}"};
     
     AN5CL_switch sw1 = null;
 	AN5CL_computer cp[] = {null, null, null, null, null, null, null, null, null, null, null, null};
@@ -107,10 +110,7 @@ public class JSONConstruct {
 		    cab[i] = objectMapper.readValue(cabdef[i], AN5CL_cat6_cable.class);
 	  }
 
-	} catch (JsonMappingException e1) {
-		// TODO Auto-generated catch block
-		e1.printStackTrace();
-	} catch (JsonProcessingException e1) {
+	} catch (JacksonException e1) {
 		// TODO Auto-generated catch block
 		e1.printStackTrace();
 	}
@@ -153,7 +153,7 @@ public class JSONConstruct {
     for (an5Object o: parts) {
       try {
         partToJSON = objectMapper.writeValueAsString(o);
-      } catch (JsonProcessingException e) {
+      } catch (JacksonException e) {
     	// TODO Auto-generated catch block
     	e.printStackTrace();
       }

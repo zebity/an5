@@ -10,8 +10,8 @@ package an5.model;
 import java.io.IOException;
 import java.io.PrintStream;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.SerializerProvider;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
 import an5.model.an5Network.Cloned;
 
 public class an5NetworkJsonSer extends an5ObjectJsonSer {
@@ -23,50 +23,50 @@ public class an5NetworkJsonSer extends an5ObjectJsonSer {
     this(null);
   }
   @Override
-  public void serialize(an5Object val, JsonGenerator gen, SerializerProvider provider) throws IOException {
+  public void serialize(an5Object val, JsonGenerator gen, SerializationContext provider) {
 	an5Network vo = (an5Network)val;
     int i = 0;	
 	if (vo.cloned) {
       vo.decoupleClone(vo.clonedFrom, Cloned.ALL);
 	}
 	gen.writeStartObject();
-	gen.writeStringField("an5name", vo.an5name);
+	gen.writeStringProperty("an5name", vo.an5name);
 	
-	gen.writeFieldName("services");
+	gen.writeName("services");
     gen.writeStartArray();	
 	for (i = 0; i < vo.AN5AT_serviceUnion.size(); i++) {
 	  gen.writeStartObject();
-	  gen.writeStringField("name", vo.AN5AT_serviceUnion.getService(i));
+	  gen.writeStringProperty("name", vo.AN5AT_serviceUnion.getService(i));
 	  int[] cd = vo.AN5AT_serviceUnion.getCardinality(i);
-	  gen.writeNumberField("min", cd[0]);
-	  gen.writeNumberField("max", cd[1]);
+	  gen.writeNumberProperty("min", cd[0]);
+	  gen.writeNumberProperty("max", cd[1]);
 	  gen.writeEndObject();
     }
 	gen.writeEndArray();
 	
-	gen.writeFieldName("members");
+	gen.writeName("members");
     gen.writeStartArray();
 	for (an5Object o: vo.members.values()) {
 	  gen.writeStartObject();
-	  gen.writeStringField("class",  o.getClass().getSimpleName());
-	  gen.writeStringField("GUID",  o.getGUID());
+	  gen.writeStringProperty("class",  o.getClass().getSimpleName());
+	  gen.writeStringProperty("GUID",  o.getGUID());
 	  gen.writeEndObject();
     }
 	gen.writeEndArray();
 	
-	gen.writeFieldName("candidates");
+	gen.writeName("candidates");
     gen.writeStartArray();
 	for (an5Object o: vo.candidates.values()) {
 	  gen.writeStartObject();
-	  gen.writeStringField("class",  o.getClass().getSimpleName());
-	  gen.writeStringField("GUID",  o.getGUID());
+	  gen.writeStringProperty("class",  o.getClass().getSimpleName());
+	  gen.writeStringProperty("GUID",  o.getGUID());
 	  an5Path po = (an5Path)o;
-	  gen.writeFieldName("path");
+	  gen.writeName("path");
 	  gen.writeStartArray();
 	  for (an5Object pmo: po.path.values()) {
 		 gen.writeStartObject();
-		 gen.writeStringField("class",  pmo.getClass().getSimpleName());
-		 gen.writeStringField("GUID",  pmo.getGUID());
+		 gen.writeStringProperty("class",  pmo.getClass().getSimpleName());
+		 gen.writeStringProperty("GUID",  pmo.getGUID());
 		 gen.writeEndObject();
 	  }
 	  gen.writeEndArray();
@@ -74,7 +74,7 @@ public class an5NetworkJsonSer extends an5ObjectJsonSer {
     }
 	gen.writeEndArray();
 
-	gen.writeFieldName("extends");
+	gen.writeName("extends");
 	super.serialize(val, gen, provider);
 	gen.writeEndObject();
   }

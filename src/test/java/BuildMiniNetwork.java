@@ -7,9 +7,10 @@
 import java.util.ArrayList;
 import java.util.List;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import an5.model.*;
 import an5.solve.*;
 import an5.generic.dctypes.*;
@@ -53,19 +54,19 @@ public class BuildMiniNetwork {
 	      "{\"an5name\":\"pcie_nic\",\"reflects\":[{\"name\":\"port\",\"policy\":\"STATIC\",\"size\":2}]}"};
 	    
 	/* 13 * Cat6 */
-	String[] cabdef = {"{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};",
-	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100};"};
+	String[] cabdef = {"{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}",
+	      "{\"an5name\":\"cat6_cable\",\"type\":\"physical\",\"length\":100}"};
 	    
 	AN5CL_switch sw1 = null;
     AN5CL_computer cp[] = {null, null, null, null, null, null, null, null, null, null, null, null};
@@ -73,7 +74,7 @@ public class BuildMiniNetwork {
 	AN5CL_cat6_cable cab[] = {null, null, null, null, null, null, null, null, null, null, null, null, null};
 	    
 	try {
-	  sw1 = new AN5CL_switch(new ObjectMapper().readTree(swdef));
+	  sw1 = new AN5CL_switch(JsonMapper.shared().readTree(swdef));
 	  for (i = 0; i < cpdef.length; i++) {
 		cp[i] = an5JSONSerDeser.mapper().readValue(cpdef[i], AN5CL_computer.class);
       }
@@ -84,10 +85,10 @@ public class BuildMiniNetwork {
 		cab[i] = an5JSONSerDeser.mapper().readValue(cabdef[i], AN5CL_cat6_cable.class);
       }
 
-	} catch (JsonMappingException e1) {
+	} catch (DatabindException e1) {
 	  // TODO Auto-generated catch block
 	  e1.printStackTrace();
-	} catch (JsonProcessingException e1) {
+	} catch (JacksonException e1) {
 	  // TODO Auto-generated catch block
 	  e1.printStackTrace();
 	}

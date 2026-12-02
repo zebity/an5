@@ -9,7 +9,7 @@ package an5.model;
 
 import java.util.Iterator;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 public class an5VarUtil {
   public void setConstrutArgs(JsonNode nd, an5Object obj) {
@@ -18,22 +18,22 @@ public class an5VarUtil {
     if (nd != null) {
       JsonNode ifNd = nd.get("reflects");
       if (ifNd != null) {
-        for (Iterator<JsonNode> nxt = ifNd.elements(); nxt.hasNext();) {
+        for (Iterator<JsonNode> nxt = ifNd.values().iterator(); nxt.hasNext();) {
     	  aNd = nxt.next();
           String nam = aNd.get("name").asText();
-	      an5InterfaceTable v = obj.AN5AT_interfaces.get(nam);
-	      if (v != null && v.instance instanceof an5InterfaceInstance) {
-	        peakNd = aNd.get("template");
-	        if (peakNd != null) {
-	    	  ((an5InterfaceInstance)v.instance).setNameTemplate(peakNd.asText());
-	        }
-	        peakNd = aNd.get("policy");
-	        if (peakNd != null && peakNd.asText().equals(an5InterfaceInstance.PolicyString[an5InterfaceInstance.Policy.STATIC])) {
-	          int sz = aNd.get("size").asInt();
-	          ((an5InterfaceInstance)v.instance).allocateBinding(sz);
-	        }
-	      }
+	  an5InterfaceTable v = obj.AN5AT_interfaces.get(nam);
+	  if (v != null && v.instance instanceof an5InterfaceInstance) {
+	    peakNd = aNd.get("template");
+	    if (peakNd != null) {
+	      ((an5InterfaceInstance)v.instance).setNameTemplate(peakNd.asText());
 	    }
+	    peakNd = aNd.get("policy");
+	    if (peakNd != null && peakNd.asText().equals(an5InterfaceInstance.PolicyString[an5InterfaceInstance.Policy.STATIC])) {
+	      int sz = aNd.get("size").asInt();
+	      ((an5InterfaceInstance)v.instance).allocateBinding(sz);
+	    }
+	  }
+	}
       }
     }
   }

@@ -8,7 +8,7 @@ package an5.model;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 public class an5Path extends an5Object {
   String an5name = "path";

@@ -9,6 +9,7 @@ So it is data definition only, with class & interface used for schema definition
 
 Updates:
 - 0.2 - remove use of "abstract" and replace with "goal", "handler" and "constraint" to make goal definition simpler/clearer
+- 0.3 - refactor for tools.jackson & epdate maven so project can be fully build via mvn package
 
 # Build Tools
 
